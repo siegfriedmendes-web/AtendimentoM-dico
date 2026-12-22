@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento – Atestado de Piscina</title>
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fbfb;
+      --text: #16262a;
+      --muted: #586f75;
+      --border: #d7e2e5;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #e6f6f4;
+      --mine: #1d4ed8;
+      --mine-soft: #e8f0fe;
+      --danger: #b91c1c;
+      --danger-soft: #feecec;
+      --warning: #a16207;
+      --warning-soft: #fef6dc;
+      --success: #15803d;
+      --success-soft: #e7f7ec;
+      --gray-slot: #edf1f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 38, 44, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    header.topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button, .btn {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      min-height: 40px;
+      text-decoration: none;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: #f1c3c3;
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--danger-soft); }
+
+    .btn-success-outline {
+      background: var(--surface);
+      color: var(--success);
+      border-color: #b7e4c7;
+    }
+    .btn-success-outline:hover:not(:disabled) { background: var(--success-soft); }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; min-height: 34px; border-radius: 8px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .banner-info { background: var(--primary-soft); border-color: #b8e4de; color: #0f4c46; }
+    .banner-warn { background: var(--warning-soft); border-color: #f2dc9b; color: #713f12; }
+    .banner-error { background: var(--danger-soft); border-color: #f5c2c2; color: #7f1d1d; }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    .status-dot.offline::before { background: #dc2626; }
+    .status-dot.loading::before { background: #eab308; }
+
+    /* Chips de dias */
+    .days-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .day-chip {
+      flex: 0 0 auto;
+      min-width: 84px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .day-chip .wk { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .day-chip .dt { font-size: 1rem; font-weight: 700; }
+    .day-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .day-chip.active .wk { color: #d8f5f1; }
+
+    /* Legenda e grade de horários */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch {
+      width: 11px; height: 11px; border-radius: 3px; border: 1px solid transparent; display: inline-block;
+    }
+    .sw-free { background: var(--primary-soft); border-color: var(--primary); }
+    .sw-mine { background: var(--mine-soft); border-color: var(--mine); }
+    .sw-busy { background: var(--gray-slot); border-color: #c5cfd3; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .slot-btn {
+      flex-direction: column;
+      min-height: 60px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      gap: 2px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+    .slot-btn small { font-size: 0.72rem; font-weight: 600; }
+
+    .slot-free {
+      background: var(--primary-soft);
+      border-color: #7ccdc5;
+      color: #0d5a53;
+    }
+    .slot-free:hover:not(:disabled) { background: #cfeef0; border-color: var(--primary); }
+
+    .slot-mine {
+      background: var(--mine-soft);
+      border-color: var(--mine);
+      color: #1e40af;
+    }
+
+    .slot-busy, .slot-past, .slot-blocked {
+      background: var(--gray-slot);
+      border-color: #d6dde0;
+      color: #76888e;
+      cursor: not-allowed;
+    }
+
+    /* Meus agendamentos */
+    .my-list { display: grid; gap: 10px; }
+    .my-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--mine-soft);
+      border: 1px solid #bfdbfe;
+    }
+    .my-item strong { color: #1e3a8a; font-size: 0.96rem; }
+    .my-item .meta { font-size: 0.84rem; color: #334e8c; }
+
+    .helper-row {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Admin */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #e7eef0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1 0 auto;
+      background: transparent;
+      color: var(--muted);
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+    .stat-box .lbl { font-size: 0.75rem; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.02em; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-livre { background: var(--primary-soft); color: #0f5f58; }
+    .b-ocupado { background: var(--mine-soft); color: #1e40af; }
+    .b-atendido { background: var(--success-soft); color: var(--success); }
+    .b-faltou { background: var(--danger-soft); color: var(--danger); }
+    .b-bloqueado { background: var(--gray-slot); color: #54666c; }
+
+    /* Formulários */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.96rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 44px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .row > .field { flex: 1 1 150px; margin-bottom: 0; }
+
+    .faixa-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .faixa-row .field { flex: 1 1 120px; margin-bottom: 0; }
+
+    .preset-pills { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 4px 10px;
+      min-height: 28px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #0d5a53;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer;
+    }
+
+    .days-config-list { display: grid; gap: 8px; margin-top: 12px; }
+    .days-config-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 29, 34, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .modal-sub { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+    .toast {
+      background: #16262a;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--primary); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 560px) {
+      header.topbar { flex-direction: column; align-items: stretch; }
+      .header-actions { justify-content: flex-end; }
+      .slots-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print, header.topbar .header-actions, .tabs, .stats-grid, .modal-backdrop, #toast-container {
+        display: none !important;
+      }
+      .print-only { display: block; margin-bottom: 10px; font-size: 0.95rem; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      table { min-width: 0; font-size: 0.85rem; }
+      th, td { border: 1px solid #888; padding: 6px; }
+      .col-actions { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="app-title">Atestado Médico – Piscina</h1>
+        <p id="app-subtitle">Escolha um horário disponível para evitar fila de espera.</p>
+      </div>
+      <div class="header-actions no-print">
+        <span id="conn-status" class="status-dot loading">Conectando...</span>
+        <button id="btn-toggle-view" class="btn-outline btn-sm hidden">Ver como paciente</button>
+        <button id="btn-admin-entry" class="btn-outline btn-sm">Área da médica</button>
+        <button id="btn-logout" class="btn-danger-outline btn-sm hidden">Sair</button>
+      </div>
+    </header>
+
+    <div id="setup-warning" class="banner banner-warn hidden">
+      <strong>Configuração pendente:</strong> edite o arquivo <code>index.html</code> e preencha
+      <code>firebaseConfig</code> e <code>ADMIN_UID</code> antes de usar.
+    </div>
+
+    <div id="auth-error-banner" class="banner banner-error hidden"></div>
+
+    <!-- ===================== VISÃO DO PACIENTE ===================== -->
+    <main id="patient-view">
+      <div id="app-notice" class="banner banner-info hidden"></div>
+
+      <!-- Meus agendamentos (detectados via ownerUid do navegador) -->
+      <section id="my-bookings-card" class="card hidden">
+        <h2 class="card-title">Meus agendamentos ativos</h2>
+        <div id="my-bookings-list" class="my-list"></div>
+        <div class="helper-row">
+          <span>Para cancelar diretamente pelo app, reabra este link neste mesmo navegador.</span>
+          <a id="fallback-wa-link" class="btn btn-outline btn-sm hidden" target="_blank" rel="noopener">Trocou de aparelho? Avisar no WhatsApp</a>
+        </div>
+      </section>
+
+      <!-- Seletor de dias abertos -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>1. Escolha a data</span>
+          <button id="btn-refresh-patient" class="btn-outline btn-sm">Atualizar</button>
+        </h2>
+        <div id="patient-days-strip" class="days-strip">
+          <div class="empty-state" style="width:100%;">Carregando datas disponíveis...</div>
+        </div>
+      </section>
+
+      <!-- Grade de horários -->
+      <section id="patient-slots-card" class="card hidden">
+        <h2 class="card-title">
+          <span id="patient-slots-heading">2. Escolha o horário</span>
+          <span id="patient-duration-badge" class="badge b-livre"></span>
+        </h2>
+        <div class="legend">
+          <span><i class="swatch sw-free"></i>Disponível</span>
+          <span><i class="swatch sw-mine"></i>Seu horário (toque p/ cancelar)</span>
+          <span><i class="swatch sw-busy"></i>Ocupado / Indisponível</span>
+        </div>
+        <div id="patient-slots-grid" class="slots-grid"></div>
+        <div class="helper-row">
+          <span>Os horários são atualizados automaticamente em tempo real.</span>
+          <a id="footer-wa-link" class="hidden" style="color:var(--primary); font-weight:600; text-decoration:none;" target="_blank" rel="noopener">Precisa de ajuda? WhatsApp da médica</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== VISÃO DA MÉDICA (ADMIN) ===================== -->
+    <main id="admin-view" class="hidden">
+      <div class="tabs no-print">
+        <button class="tab-btn active" data-tab="agenda">Agenda do dia</button>
+        <button class="tab-btn" data-tab="faixas">Faixas e horários</button>
+        <button class="tab-btn" data-tab="config">Configurações</button>
+      </div>
+
+      <!-- Aba 1: Agenda -->
+      <section id="tab-agenda" class="card">
+        <div class="print-only">
+          <strong id="print-title">Lista de Atendimentos</strong> — <span id="print-date"></span>
+        </div>
+
+        <div class="row no-print" style="margin-bottom: 12px;">
+          <div class="field" style="max-width: 220px;">
+            <label for="admin-date-input">Data da agenda</label>
+            <input type="date" id="admin-date-input" />
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btn-admin-refresh" class="btn-outline btn-sm">Forçar atualização</button>
+            <button id="btn-admin-copy" class="btn-outline btn-sm">Copiar lista</button>
+            <button id="btn-admin-print" class="btn-primary btn-sm">Imprimir</button>
+          </div>
+        </div>
+
+        <div id="admin-quick-days" class="days-strip no-print" style="margin-bottom: 12px;"></div>
+
+        <div id="admin-stats" class="stats-grid"></div>
+
+        <div id="admin-agenda-content">
+          <div class="empty-state">Selecione uma data para visualizar a fila.</div>
+        </div>
+
+        <div id="admin-orphans-box" class="banner banner-warn hidden" style="margin-top:14px;">
+          <strong>Atenção — reservas fora da faixa atual:</strong>
+          <div id="admin-orphans-list" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- Aba 2: Faixas e Horários -->
+      <section id="tab-faixas" class="card hidden">
+        <h2 class="card-title">Configurar faixa de atendimento</h2>
+
+        <div class="row" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="cfg-date">Data</label>
+            <input type="date" id="cfg-date" />
+          </div>
+          <div class="field">
+            <label for="cfg-duracao">Duração por atendimento (min)</label>
+            <input type="number" id="cfg-duracao" min="5" max="60" value="15" />
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" data-dur="10">10 min</button>
+              <button type="button" class="pill-btn active" data-dur="15">15 min</button>
+              <button type="button" class="pill-btn" data-dur="20">20 min</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfg-intervalo">Intervalo entre atendimentos (min)</label>
+            <input type="number" id="cfg-intervalo" min="0" max="30" value="0" />
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <input type="checkbox" id="cfg-aberto" checked />
+          <label for="cfg-aberto">Dia aberto para novos agendamentos</label>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;">Faixas de horário do dia</strong>
+            <button type="button" id="btn-add-faixa" class="btn-outline btn-sm">+ Adicionar faixa</button>
+          </div>
+          <div id="faixas-container"></div>
+        </div>
+
+        <div id="cfg-preview" class="banner banner-info" style="margin-bottom:12px;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+          <button type="button" id="btn-save-faixa" class="btn-primary">Salvar configuração deste dia</button>
+          <button type="button" id="btn-delete-faixa" class="btn-danger-outline hidden">Remover dia</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:18px;">
+          <strong style="font-size:0.9rem; display:block; margin-bottom:8px;">Replicar esta faixa para outra data</strong>
+          <div class="row">
+            <div class="field" style="max-width:220px;">
+              <label for="cfg-copy-target">Data de destino</label>
+              <input type="date" id="cfg-copy-target" />
+            </div>
+            <button type="button" id="btn-copy-faixa" class="btn-outline">Copiar para esta data</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px;">
+          <strong style="font-size:0.9rem;">Datas já configuradas</strong>
+          <div id="admin-configured-days" class="days-config-list"></div>
+        </div>
+      </section>
+
+      <!-- Aba 3: Configurações Gerais -->
+      <section id="tab-config" class="card hidden">
+        <h2 class="card-title">Configurações gerais</h2>
+        <div class="field">
+          <label for="gen-title">Título exibido na página</label>
+          <input type="text" id="gen-title" placeholder="Ex.: Atestado Médico – Piscina" />
+        </div>
+        <div class="field">
+          <label for="gen-subtitle">Subtítulo / Local</label>
+          <input type="text" id="gen-subtitle" placeholder="Ex.: Escolha um horário disponível para evitar fila de espera." />
+        </div>
+        <div class="field">
+          <label for="gen-notice">Aviso aos pacientes (opcional)</label>
+          <textarea id="gen-notice" rows="2" placeholder="Ex.: Chegue 5 minutos antes e traga documento com foto."></textarea>
+        </div>
+        <div class="field">
+          <label for="gen-whatsapp">WhatsApp da médica (opcional — plano B para quem trocou de celular)</label>
+          <input type="tel" id="gen-whatsapp" placeholder="(41) 99999-9999" inputmode="numeric" />
+        </div>
+        <button type="button" id="btn-save-general" class="btn-primary">Salvar configurações</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Reservar / Encaixe -->
+  <div id="modal-book" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="book-title">
+      <h2 id="book-title">Confirmar horário</h2>
+      <p id="book-subtitle" class="modal-sub"></p>
+      <form id="form-book">
+        <div class="field">
+          <label for="book-nome">Nome completo</label>
+          <input type="text" id="book-nome" required minlength="2" maxlength="100" autocomplete="name" placeholder="Digite o nome completo" />
+        </div>
+        <div class="field">
+          <label for="book-whatsapp">WhatsApp (com DDD)</label>
+          <input type="tel" id="book-whatsapp" required inputmode="numeric" autocomplete="tel" placeholder="(41) 99999-9999" />
+        </div>
+        <p id="book-hint" style="font-size:0.8rem; color:var(--muted); margin:0;">
+          Seus dados ficam visíveis apenas para a médica.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close="modal-book">Voltar</button>
+          <button type="submit" id="btn-submit-book" class="btn-primary">Confirmar agendamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Comprovante pós-agendamento -->
+  <div id="modal-success" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 style="color:var(--primary);">Horário reservado!</h2>
+      <p id="success-details" class="modal-sub" style="color:var(--text); font-size:0.95rem;"></p>
+      <div class="banner banner-info" style="font-size:0.82rem; margin-bottom:0;">
+        Guarde este comprovante. Caso precise cancelar, basta abrir este mesmo link neste navegador e tocar no seu horário (em azul).
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-copy-receipt" class="btn-outline">Copiar comprovante</button>
+        <button type="button" class="btn-primary" data-close="modal-success">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmação (Cancelamento / Ações destrutivas) -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="confirm-title">Confirmar ação</h2>
+      <p id="confirm-body" class="modal-sub"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="modal-confirm">Voltar</button>
+        <button type="button" id="btn-confirm-action" class="btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login Admin -->
+  <div id="modal-login" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2>Área da médica</h2>
+      <p class="modal-sub">Entre com seu e-mail e senha de administradora.</p>
+      <form id="form-login">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" required autocomplete="current-password" />
+        </div>
+        <p id="login-error" class="hidden" style="color:var(--danger); font-size:0.84rem; margin:0;"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close="modal-login">Cancelar</button>
+          <button type="submit" id="btn-submit-login" class="btn-primary">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURAÇÃO OBRIGATÓRIA — PREENCHA COM OS DADOS DO SEU PROJETO FIREBASE
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "COLE_AQUI",
+      authDomain: "COLE_AQUI.firebaseapp.com",
+      projectId: "COLE_AQUI",
+      storageBucket: "COLE_AQUI.firebasestorage.app",
+      messagingSenderId: "COLE_AQUI",
+      appId: "COLE_AQUI"
+    };
+
+    const ADMIN_UID = "COLE_AQUI_O_UID_DA_MEDICA";
+    // =========================================================================
+
+    const $ = (id) => document.getElementById(id);
+
+    const isConfigured =
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes("COLE_AQUI") &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.includes("COLE_AQUI") &&
+      ADMIN_UID &&
+      !ADMIN_UID.includes("COLE_AQUI");
+
+    if (!isConfigured) {
+      $("setup-warning").classList.remove("hidden");
+    }
+
+    // Estado da aplicação
+    let auth, db;
+    let currentUser = null;
+    let isAdminUser = false;
+    let adminPreviewingPatient = false;
+    let signingInAnon = false;
+
+    let appSettings = {
+      titulo: "Atestado Médico – Piscina",
+      subtitulo: "Escolha um horário disponível para evitar fila de espera.",
+      aviso: "",
+      whatsappMedico: ""
+    };
+
+    let allConfigsMap = new Map(); // dia -> config
+    let selectedPatientDate = null;
+    let selectedAdminDate = getTodayStr();
+    let slotsMap = new Map();      // slotId -> doc data
+    let privMap = new Map();       // slotId -> doc data (apenas admin)
+    let myBookings = [];           // slots do ownerUid atual
+
+    let bookTarget = null;         // { data, hora, mode: 'patient' | 'admin' }
+    let confirmCallback = null;
+    let lastReceiptText = "";
+
+    // Unsubscribers
+    let unsubGeneral = null;
+    let unsubConfigs = null;
+    let unsubPatientSlots = null;
+    let unsubAdminSlots = null;
+    let unsubAdminPriv = null;
+    let unsubMyBookings = null;
+
+    // Utilitários de data/hora (sempre em horário local!)
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateShort(str) {
+      const dt = parseLocalDate(str);
+      const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      return { weekday: dias[dt.getDay()], dm: `${dd}/${mm}` };
+    }
+
+    function formatDateLong(str) {
+      const dt = parseLocalDate(str);
+      return dt.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    function timeToMin(hhmm) {
+      const [h, m] = (hhmm || "00:00").split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minToTime(total) {
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function makeSlotId(data, hora) {
+      return `${data}_${hora.replace(":", "")}`;
+    }
+
+    function isSlotPast(data, hora) {
+      const today = getTodayStr();
+      if (data < today) return true;
+      if (data > today) return false;
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      return timeToMin(hora) <= nowMin;
+    }
+
+    function generateHours(cfg) {
+      if (!cfg) return [];
+      const dur = Math.max(5, Math.min(60, Number(cfg.duracaoMin) || 15));
+      const gap = Math.max(0, Math.min(30, Number(cfg.intervaloMin) || 0));
+      const faixas = Array.isArray(cfg.faixas) ? cfg.faixas : [];
+      const set = new Set();
+      for (const f of faixas) {
+        if (!f.inicio || !f.fim) continue;
+        const start = timeToMin(f.inicio);
+        const end = timeToMin(f.fim);
+        if (end <= start) continue;
+        let cur = start;
+        while (cur + dur <= end) {
+          set.add(minToTime(cur));
+          cur += dur + gap;
+        }
+      }
+      return Array.from(set).sort();
+    }
+
+    // Segurança contra XSS e formatação de telefone
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function onlyDigits(str) {
+      return String(str || "").replace(/\D/g, "");
+    }
+
+    function formatPhone(raw) {
+      const d = onlyDigits(raw).slice(0, 11);
+      if (d.length <= 2) return d;
+      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    }
+
+    function buildWaLink(phoneDigits, message) {
+      let d = onlyDigits(phoneDigits);
+      if (!d) return "";
+      if (d.length === 10 || d.length === 11) d = "55" + d;
+      const q = message ? `?text=${encodeURIComponent(message)}` : "";
+      return `https://wa.me/${d}${q}`;
+    }
+
+    // Cache local apenas para mostrar o nome salvo do próprio paciente no aparelho
+    const LOCAL_NAMES_KEY = "pool_cert_my_names_v1";
+    function getLocalNames() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_NAMES_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+    function setLocalName(slotId, nome) {
+      try {
+        const map = getLocalNames();
+        map[slotId] = nome;
+        localStorage.setItem(LOCAL_NAMES_KEY, JSON.stringify(map));
+      } catch {}
+    }
+    function removeLocalName(slotId) {
+      try {
+        const map = getLocalNames();
+        delete map[slotId];
+        localStorage.setItem(LOCAL_NAMES_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function toast(msg, type = "info") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      $("toast-container").appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function setConnStatus(state, label) {
+      const el = $("conn-status");
+      el.className = `status-dot ${state}`;
+      el.textContent = label;
+    }
+
+    function openModal(id) { $(id).classList.remove("hidden"); }
+    function closeModal(id) { $(id).classList.add("hidden"); }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    function askConfirm(title, body, label, isDanger, onConfirm) {
+      $("confirm-title").textContent = title;
+      $("confirm-body").textContent = body;
+      const btn = $("btn-confirm-action");
+      btn.textContent = label || "Confirmar";
+      btn.className = isDanger ? "btn-danger" : "btn-primary";
+      confirmCallback = onConfirm;
+      openModal("modal-confirm");
+    }
+
+    $("btn-confirm-action").addEventListener("click", async () => {
+      const cb = confirmCallback;
+      confirmCallback = null;
+      closeModal("modal-confirm");
+      if (cb) await cb();
+    });
+
+    // Máscara de WhatsApp
+    $("book-whatsapp").addEventListener("input", (e) => {
+      e.target.value = formatPhone(e.target.value);
+    });
+    $("gen-whatsapp").addEventListener("input", (e) => {
+      e.target.value = formatPhone(e.target.value);
+    });
+
+    function handleFirestoreError(err, ctx) {
+      console.error(`Erro Firestore (${ctx}):`, err);
+      setConnStatus("offline", "Erro de conexão");
+      if (err?.code === "permission-denied") {
+        toast("Acesso negado pelas regras de segurança do banco.", "error");
+      } else if (err?.code === "unavailable") {
+        toast("Sem conexão com o servidor. Tente novamente.", "error");
+      } else {
+        toast("Erro ao sincronizar dados. Tente atualizar.", "error");
+      }
+    }
+
+    function applyGeneralSettings() {
+      document.title = appSettings.titulo || "Agendamento – Atestado de Piscina";
+      $("app-title").textContent = appSettings.titulo || "Atestado Médico – Piscina";
+      $("app-subtitle").textContent = appSettings.subtitulo || "";
+      $("print-title").textContent = appSettings.titulo || "Lista de Atendimentos";
+
+      if (appSettings.aviso) {
+        $("app-notice").textContent = appSettings.aviso;
+        $("app-notice").classList.remove("hidden");
+      } else {
+        $("app-notice").classList.add("hidden");
+      }
+
+      const wa = onlyDigits(appSettings.whatsappMedico);
+      if (wa.length >= 10) {
+        const msg = "Olá, Dra.! Preciso de ajuda com um agendamento para atestado da piscina.";
+        const url = buildWaLink(wa, msg);
+        $("fallback-wa-link").href = url;
+        $("fallback-wa-link").classList.remove("hidden");
+        $("footer-wa-link").href = url;
+        $("footer-wa-link").classList.remove("hidden");
+      } else {
+        $("fallback-wa-link").classList.add("hidden");
+        $("footer-wa-link").classList.add("hidden");
+      }
+
+      if (isAdminUser) {
+        $("gen-title").value = appSettings.titulo || "";
+        $("gen-subtitle").value = appSettings.subtitulo || "";
+        $("gen-notice").value = appSettings.aviso || "";
+        $("gen-whatsapp").value = formatPhone(appSettings.whatsappMedico || "");
+      }
+    }
+
+    function updateLayoutMode() {
+      const showAdmin = isAdminUser && !adminPreviewingPatient;
+      $("patient-view").classList.toggle("hidden", showAdmin);
+      $("admin-view").classList.toggle("hidden", !showAdmin);
+      $("btn-admin-entry").classList.toggle("hidden", isAdminUser);
+      $("btn-logout").classList.toggle("hidden", !isAdminUser);
+      $("btn-toggle-view").classList.toggle("hidden", !isAdminUser);
+      $("btn-toggle-view").textContent = adminPreviewingPatient ? "Voltar ao painel" : "Ver como paciente";
+    }
+
+    // =========================================================================
+    // SUBSCRIÇÕES FIRESTORE
+    // =========================================================================
+    function subscribeGeneral() {
+      if (unsubGeneral) unsubGeneral();
+      unsubGeneral = onSnapshot(
+        doc(db, "config_geral", "info"),
+        (snap) => {
+          if (snap.exists()) {
+            appSettings = { ...appSettings, ...snap.data() };
+          }
+          applyGeneralSettings();
+        },
+        (err) => {
+          // Não bloqueia se o doc ainda não existir
+          console.warn("config_geral indisponível:", err?.code);
+        }
+      );
+    }
+
+    function subscribeConfigs() {
+      if (unsubConfigs) unsubConfigs();
+      const q = isAdminUser
+        ? query(collection(db, "config_faixas"))
+        : query(collection(db, "config_faixas"), where("aberto", "==", true));
+
+      unsubConfigs = onSnapshot(
+        q,
+        (snap) => {
+          setConnStatus("online", "Ao vivo");
+          allConfigsMap = new Map();
+          snap.forEach((docSnap) => {
+            allConfigsMap.set(docSnap.id, { data: docSnap.id, ...docSnap.data() });
+          });
+
+          const today = getTodayStr();
+          const openDates = Array.from(allConfigsMap.values())
+            .filter((c) => c.aberto && c.data >= today)
+            .map((c) => c.data)
+            .sort();
+
+          if (!selectedPatientDate || !openDates.includes(selectedPatientDate)) {
+            selectedPatientDate = openDates[0] || null;
+          }
+
+          renderPatientDays(openDates);
+          if (selectedPatientDate) {
+            subscribePatientSlots(selectedPatientDate);
+          } else {
+            if (unsubPatientSlots) { unsubPatientSlots(); unsubPatientSlots = null; }
+            $("patient-slots-card").classList.add("hidden");
+          }
+
+          if (isAdminUser) {
+            renderAdminConfiguredDays();
+            renderAdminQuickDays();
+            renderAdminAgenda();
+          }
+        },
+        (err) => handleFirestoreError(err, "config_faixas")
+      );
+    }
+
+    function subscribePatientSlots(dia) {
+      if (unsubPatientSlots) unsubPatientSlots();
+      if (!dia) return;
+      slotsMap = new Map();
+      const q = query(collection(db, "slots"), where("data", "==", dia));
+      unsubPatientSlots = onSnapshot(
+        q,
+        (snap) => {
+          setConnStatus("online", "Ao vivo");
+          slotsMap = new Map();
+          snap.forEach((d) => slotsMap.set(d.id, d.data()));
+          renderPatientSlots();
+          if (isAdminUser && selectedAdminDate === dia) {
+            renderAdminAgenda();
+          }
+        },
+        (err) => handleFirestoreError(err, "slots")
+      );
+    }
+
+    function subscribeMyBookings() {
+      if (unsubMyBookings) unsubMyBookings();
+      myBookings = [];
+      if (!currentUser || isAdminUser) {
+        renderMyBookings();
+        return;
+      }
+      const q = query(collection(db, "slots"), where("ownerUid", "==", currentUser.uid));
+      unsubMyBookings = onSnapshot(
+        q,
+        (snap) => {
+          const today = getTodayStr();
+          const list = [];
+          snap.forEach((d) => {
+            const val = d.data();
+            if (val.status === "ocupado" && val.data >= today) {
+              list.push({ id: d.id, ...val });
+            }
+          });
+          list.sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+          myBookings = list;
+          renderMyBookings();
+        },
+        (err) => console.warn("myBookings:", err?.code)
+      );
+    }
+
+    function subscribeAdminDay(dia) {
+      if (unsubAdminSlots) unsubAdminSlots();
+      if (unsubAdminPriv) unsubAdminPriv();
+      slotsMap = new Map();
+      privMap = new Map();
+      if (!isAdminUser || !dia) return;
+
+      const qSlots = query(collection(db, "slots"), where("data", "==", dia));
+      unsubAdminSlots = onSnapshot(
+        qSlots,
+        (snap) => {
+          setConnStatus("online", "Ao vivo");
+          slotsMap = new Map();
+          snap.forEach((d) => slotsMap.set(d.id, d.data()));
+          renderAdminAgenda();
+        },
+        (err) => handleFirestoreError(err, "admin_slots")
+      );
+
+      const qPriv = query(collection(db, "reservas_privadas"), where("data", "==", dia));
+      unsubAdminPriv = onSnapshot(
+        qPriv,
+        (snap) => {
+          privMap = new Map();
+          snap.forEach((d) => privMap.set(d.id, d.data()));
+          renderAdminAgenda();
+        },
+        (err) => handleFirestoreError(err, "reservas_privadas")
+      );
+    }
+
+    // =========================================================================
+    // RENDER: PACIENTE
+    // =========================================================================
+    function renderMyBookings() {
+      const card = $("my-bookings-card");
+      const listEl = $("my-bookings-list");
+      if (!myBookings.length || isAdminUser) {
+        card.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+      card.classList.remove("hidden");
+      const localNames = getLocalNames();
+      listEl.innerHTML = myBookings.map((b) => {
+        const dt = formatDateShort(b.data);
+        const savedName = localNames[b.id] ? ` • ${escapeHtml(localNames[b.id])}` : "";
+        const past = isSlotPast(b.data, b.hora);
+        return `
+          <div class="my-item">
+            <div>
+              <strong>${escapeHtml(dt.weekday)}, ${escapeHtml(dt.dm)} às ${escapeHtml(b.hora)}</strong>
+              <div class="meta">Confirmado${savedName}</div>
+            </div>
+            ${past
+              ? `<span class="badge b-bloqueado">Em andamento/encerrado</span>`
+              : `<button class="btn-danger-outline btn-sm" data-cancel-slot="${escapeHtml(b.id)}" data-cancel-date="${escapeHtml(b.data)}" data-cancel-time="${escapeHtml(b.hora)}">Cancelar</button>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("my-bookings-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cancel-slot]");
+      if (!btn) return;
+      promptCancelOwnSlot(btn.dataset.cancelDate, btn.dataset.cancelTime);
+    });
+
+    function renderPatientDays(openDates) {
+      const strip = $("patient-days-strip");
+      if (!openDates.length) {
+        strip.innerHTML = `<div class="empty-state" style="width:100%;">Ainda não há horários abertos no momento. Volte mais tarde.</div>`;
+        return;
+      }
+      strip.innerHTML = openDates.map((dia) => {
+        const { weekday, dm } = formatDateShort(dia);
+        const active = dia === selectedPatientDate ? "active" : "";
+        return `
+          <button type="button" class="day-chip ${active}" data-patient-day="${escapeHtml(dia)}">
+            <span class="wk">${escapeHtml(weekday)}</span>
+            <span class="dt">${escapeHtml(dm)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    $("patient-days-strip").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-patient-day]");
+      if (!chip) return;
+      selectedPatientDate = chip.dataset.patientDay;
+      document.querySelectorAll("[data-patient-day]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.patientDay === selectedPatientDate);
+      });
+      subscribePatientSlots(selectedPatientDate);
+    });
+
+    function renderPatientSlots() {
+      const card = $("patient-slots-card");
+      const grid = $("patient-slots-grid");
+      const cfg = allConfigsMap.get(selectedPatientDate);
+      if (!cfg || !cfg.aberto) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      const { weekday, dm } = formatDateShort(selectedPatientDate);
+      $("patient-slots-heading").textContent = `2. Escolha o horário (${weekday}, ${dm})`;
+      $("patient-duration-badge").textContent = `${cfg.duracaoMin || 15} min`;
+
+      const hours = generateHours(cfg);
+      if (!hours.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum horário gerado para esta data.</div>`;
+        return;
+      }
+
+      const uid = currentUser ? currentUser.uid : null;
+      grid.innerHTML = hours.map((hora) => {
+        const id = makeSlotId(selectedPatientDate, hora);
+        const docData = slotsMap.get(id);
+        const past = isSlotPast(selectedPatientDate, hora);
+
+        if (docData && docData.status === "ocupado" && uid && docData.ownerUid === uid) {
+          return `
+            <button type="button" class="slot-btn slot-mine" data-slot-action="cancel" data-hora="${escapeHtml(hora)}" ${past ? "disabled" : ""}>
+              <span>${escapeHtml(hora)}</span>
+              <small>${past ? "Seu horário" : "Cancelar"}</small>
+            </button>
+          `;
+        }
+        if (past) {
+          return `
+            <button type="button" class="slot-btn slot-past" disabled>
+              <span>${escapeHtml(hora)}</span>
+              <small>Encerrado</small>
+            </button>
+          `;
+        }
+        if (!docData || docData.status === "livre") {
+          return `
+            <button type="button" class="slot-btn slot-free" data-slot-action="book" data-hora="${escapeHtml(hora)}">
+              <span>${escapeHtml(hora)}</span>
+              <small>Disponível</small>
+            </button>
+          `;
+        }
+        if (docData.status === "bloqueado") {
+          return `
+            <button type="button" class="slot-btn slot-blocked" disabled>
+              <span>${escapeHtml(hora)}</span>
+              <small>Indisponível</small>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" class="slot-btn slot-busy" disabled>
+            <span>${escapeHtml(hora)}</span>
+            <small>Ocupado</small>
+          </button>
+        `;
+      }).join("");
+    }
+
+    $("patient-slots-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-slot-action]");
+      if (!btn || btn.disabled) return;
+      const hora = btn.dataset.hora;
+      if (btn.dataset.slotAction === "book") {
+        openBookModal(selectedPatientDate, hora, "patient");
+      } else if (btn.dataset.slotAction === "cancel") {
+        promptCancelOwnSlot(selectedPatientDate, hora);
+      }
+    });
+
+    function openBookModal(data, hora, mode) {
+      bookTarget = { data, hora, mode };
+      const dt = formatDateLong(data);
+      const cfg = allConfigsMap.get(data);
+      const dur = cfg?.duracaoMin || 15;
+      $("book-title").textContent = mode === "admin" ? "Encaixe / Agendamento manual" : "Confirmar horário";
+      $("book-subtitle").textContent = `${dt} às ${hora} (duração estimada: ${dur} min)`;
+      $("book-hint").textContent = mode === "admin"
+        ? "Agendamento manual feito pela médica."
+        : "Seus dados ficam visíveis apenas para a médica.";
+      $("book-nome").value = "";
+      $("book-whatsapp").value = "";
+      openModal("modal-book");
+      setTimeout(() => $("book-nome").focus(), 50);
+    }
+
+    $("form-book").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!bookTarget || !currentUser) return;
+
+      const nome = $("book-nome").value.trim().replace(/\s+/g, " ");
+      const waDigits = onlyDigits($("book-whatsapp").value);
+
+      if (nome.length < 2) {
+        toast("Informe o nome completo.", "error");
+        return;
+      }
+      if (waDigits.length < 10 || waDigits.length > 11) {
+        toast("Informe um WhatsApp válido com DDD (10 ou 11 dígitos).", "error");
+        return;
+      }
+
+      const { data, hora, mode } = bookTarget;
+      const slotId = makeSlotId(data, hora);
+      const slotRef = doc(db, "slots", slotId);
+      const privRef = doc(db, "reservas_privadas", slotId);
+      const cfgRef = doc(db, "config_faixas", data);
+      const ownerUid = mode === "admin" ? "manual" : currentUser.uid;
+
+      const btn = $("btn-submit-book");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        await runTransaction(db, async (tx) => {
+          if (mode === "patient") {
+            const cfgSnap = await tx.get(cfgRef);
+            if (!cfgSnap.exists() || cfgSnap.data().aberto !== true) {
+              throw Object.assign(new Error("DAY_CLOSED"), { code: "DAY_CLOSED" });
+            }
+          }
+          const slotSnap = await tx.get(slotRef);
+          if (slotSnap.exists() && slotSnap.data().status !== "livre") {
+            throw Object.assign(new Error("SLOT_TAKEN"), { code: "SLOT_TAKEN" });
+          }
+
+          const slotPayload = {
+            status: "ocupado",
+            data,
+            hora,
+            ownerUid,
+            criadoEm: serverTimestamp(),
+            atualizadoEm: serverTimestamp()
+          };
+
+          if (slotSnap.exists()) {
+            tx.update(slotRef, slotPayload);
+          } else {
+            tx.set(slotRef, slotPayload);
+          }
+
+          tx.set(privRef, {
+            nome,
+            whatsapp: waDigits,
+            data,
+            hora,
+            ownerUid,
+            criadoEm: serverTimestamp()
+          });
+        });
+
+        closeModal("modal-book");
+        if (mode === "patient") {
+          setLocalName(slotId, nome);
+          const { weekday, dm } = formatDateShort(data);
+          lastReceiptText = `${appSettings.titulo}\nData: ${weekday}, ${dm} às ${hora}\nNome: ${nome}\nWhatsApp: ${formatPhone(waDigits)}`;
+          $("success-details").innerHTML =
+            `<strong>${escapeHtml(formatDateLong(data))}</strong><br>` +
+            `Horário: <strong>${escapeHtml(hora)}</strong><br>` +
+            `Nome: ${escapeHtml(nome)}<br>` +
+            `WhatsApp: ${escapeHtml(formatPhone(waDigits))}`;
+          openModal("modal-success");
+        } else {
+          toast(`Encaixe confirmado para ${hora}.`, "success");
+        }
+      } catch (err) {
+        console.error("Erro ao reservar:", err);
+        if (err.code === "SLOT_TAKEN") {
+          toast("Esse horário acabou de ser preenchido. Escolha outro.", "error");
+        } else if (err.code === "DAY_CLOSED") {
+          toast("Este dia foi fechado pela médica.", "error");
+        } else if (err.code === "permission-denied") {
+          toast("Não foi possível reservar (horário ocupado ou dia fechado).", "error");
+        } else {
+          toast("Falha ao salvar agendamento. Verifique sua internet e tente novamente.", "error");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar agendamento";
+      }
+    });
+
+    $("btn-copy-receipt").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastReceiptText);
+        toast("Comprovante copiado!", "success");
+      } catch {
+        toast("Não foi possível copiar automaticamente.", "error");
+      }
+    });
+
+    function promptCancelOwnSlot(data, hora) {
+      const { weekday, dm } = formatDateShort(data);
+      askConfirm(
+        "Cancelar agendamento?",
+        `Você vai liberar o horário ${weekday}, ${dm} às ${hora} para outra pessoa.`,
+        "Sim, cancelar horário",
+        true,
+        async () => {
+          const slotId = makeSlotId(data, hora);
+          const slotRef = doc(db, "slots", slotId);
+          const privRef = doc(db, "reservas_privadas", slotId);
+          try {
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(slotRef);
+              if (!snap.exists()) {
+                throw Object.assign(new Error("NOT_FOUND"), { code: "NOT_FOUND" });
+              }
+              const s = snap.data();
+              if (s.status !== "ocupado" || s.ownerUid !== currentUser.uid) {
+                throw Object.assign(new Error("NOT_OWNER"), { code: "NOT_OWNER" });
+              }
+              tx.update(slotRef, {
+                status: "livre",
+                ownerUid: null,
+                atualizadoEm: serverTimestamp()
+              });
+              tx.delete(privRef);
+            });
+            removeLocalName(slotId);
+            toast("Agendamento cancelado e horário liberado.", "success");
+          } catch (err) {
+            console.error("Erro ao cancelar:", err);
+            toast("Não foi possível cancelar este horário.", "error");
+          }
+        }
+      );
+    }
+
+    // =========================================================================
+    // RENDER & AÇÕES: ADMIN (MÉDICA)
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        $("tab-agenda").classList.toggle("hidden", target !== "agenda");
+        $("tab-faixas").classList.toggle("hidden", target !== "faixas");
+        $("tab-config").classList.toggle("hidden", target !== "config");
+      });
+    });
+
+    function renderAdminQuickDays() {
+      const el = $("admin-quick-days");
+      const today = getTodayStr();
+      const days = Array.from(allConfigsMap.values())
+        .filter((c) => c.data >= today)
+        .sort((a, b) => a.data.localeCompare(b.data))
+        .slice(0, 14);
+
+      el.innerHTML = days.map((c) => {
+        const { weekday, dm } = formatDateShort(c.data);
+        const active = c.data === selectedAdminDate ? "active" : "";
+        return `
+          <button type="button" class="day-chip ${active}" data-admin-day="${escapeHtml(c.data)}" style="${c.aberto ? "" : "opacity:0.6;"}">
+            <span class="wk">${escapeHtml(weekday)}${c.aberto ? "" : " (fech.)"}</span>
+            <span class="dt">${escapeHtml(dm)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    $("admin-quick-days").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-admin-day]");
+      if (!chip) return;
+      selectedAdminDate = chip.dataset.adminDay;
+      $("admin-date-input").value = selectedAdminDate;
+      renderAdminQuickDays();
+      subscribeAdminDay(selectedAdminDate);
+    });
+
+    $("admin-date-input").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      selectedAdminDate = e.target.value;
+      renderAdminQuickDays();
+      subscribeAdminDay(selectedAdminDate);
+    });
+
+    function statusBadge(status) {
+      const map = {
+        livre: ["b-livre", "Livre"],
+        ocupado: ["b-ocupado", "Agendado"],
+        atendido: ["b-atendido", "Atendido"],
+        faltou: ["b-faltou", "Faltou"],
+        bloqueado: ["b-bloqueado", "Bloqueado"]
+      };
+      const [cls, text] = map[status] || map.livre;
+      return `<span class="badge ${cls}">${text}</span>`;
+    }
+
+    function renderAdminAgenda() {
+      const dia = selectedAdminDate;
+      if (!dia) return;
+      $("print-date").textContent = formatDateLong(dia);
+      const cfg = allConfigsMap.get(dia);
+      const hours = generateHours(cfg);
+      const container = $("admin-agenda-content");
+      const statsEl = $("admin-stats");
+
+      const counts = { total: hours.length, ocupado: 0, atendido: 0, faltou: 0, bloqueado: 0, livre: 0 };
+
+      const usedIds = new Set();
+      const rowsHtml = hours.map((hora) => {
+        const id = makeSlotId(dia, hora);
+        usedIds.add(id);
+        const s = slotsMap.get(id);
+        const p = privMap.get(id);
+        const status = s?.status || "livre";
+        if (counts[status] !== undefined) counts[status]++;
+
+        const nome = p?.nome ? escapeHtml(p.nome) : "—";
+        let waCell = "—";
+        if (p?.whatsapp) {
+          const msg = `Olá, ${p.nome || ""}! Lembrete do seu horário para atestado da piscina: ${formatDateShort(dia).dm} às ${hora}.`;
+          waCell = `<a href="${buildWaLink(p.whatsapp, msg)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600; text-decoration:none;">${escapeHtml(formatPhone(p.whatsapp))}</a>`;
+        }
+
+        let actions = "";
+        if (status === "ocupado") {
+          actions = `
+            <button class="btn-success-outline btn-sm" data-adm-act="atendido" data-hora="${escapeHtml(hora)}">Atendido</button>
+            <button class="btn-outline btn-sm" data-adm-act="faltou" data-hora="${escapeHtml(hora)}">Faltou</button>
+            <button class="btn-danger-outline btn-sm" data-adm-act="liberar" data-hora="${escapeHtml(hora)}">Liberar</button>
+          `;
+        } else if (status === "atendido" || status === "faltou") {
+          actions = `
+            <button class="btn-outline btn-sm" data-adm-act="reabrir" data-hora="${escapeHtml(hora)}">Reabrir</button>
+            <button class="btn-danger-outline btn-sm" data-adm-act="liberar" data-hora="${escapeHtml(hora)}">Liberar</button>
+          `;
+        } else if (status === "bloqueado") {
+          actions = `<button class="btn-outline btn-sm" data-adm-act="desbloquear" data-hora="${escapeHtml(hora)}">Desbloquear</button>`;
+        } else {
+          actions = `
+            <button class="btn-outline btn-sm" data-adm-act="encaixe" data-hora="${escapeHtml(hora)}">Encaixe</button>
+            <button class="btn-outline btn-sm" data-adm-act="bloquear" data-hora="${escapeHtml(hora)}">Bloquear</button>
+          `;
+        }
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(hora)}</strong></td>
+            <td>${statusBadge(status)}</td>
+            <td>${nome}</td>
+            <td>${waCell}</td>
+            <td class="col-actions"><div class="actions-cell">${actions}</div></td>
+          </tr>
+        `;
+      }).join("");
+
+      statsEl.innerHTML = `
+        <div class="stat-box"><div class="num">${counts.total}</div><div class="lbl">Total</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--mine);">${counts.ocupado}</div><div class="lbl">Agendados</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--success);">${counts.atendido}</div><div class="lbl">Atendidos</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--danger);">${counts.faltou}</div><div class="lbl">Faltaram</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--primary);">${counts.livre}</div><div class="lbl">Livres</div></div>
+        <div class="stat-box"><div class="num" style="color:var(--muted);">${counts.bloqueado}</div><div class="lbl">Bloqueados</div></div>
+      `;
+
+      if (!cfg) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Nenhuma faixa configurada para ${escapeHtml(formatDateLong(dia))}.<br>
+            Vá na aba <strong>Faixas e horários</strong> para abrir este dia.
+          </div>`;
+      } else {
+        container.innerHTML = `
+          ${cfg.aberto ? "" : `<div class="banner banner-warn" style="margin-bottom:10px;">Este dia está marcado como <strong>fechado</strong> para novos agendamentos.</div>`}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Status</th>
+                  <th>Nome</th>
+                  <th>WhatsApp</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml || `<tr><td colspan="5" class="empty-state">Nenhum horário na faixa.</td></tr>`}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Reservas fora da grade atual (caso a médica altere a duração/faixa depois)
+      const orphans = [];
+      privMap.forEach((p, id) => {
+        if (!usedIds.has(id)) {
+          orphans.push({ id, ...p, status: slotsMap.get(id)?.status || "ocupado" });
+        }
+      });
+      if (orphans.length) {
+        $("admin-orphans-box").classList.remove("hidden");
+        $("admin-orphans-list").innerHTML = orphans.sort((a, b) => a.hora.localeCompare(b.hora)).map((o) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0; border-top:1px solid #ecd593;">
+            <span><strong>${escapeHtml(o.hora)}</strong> — ${escapeHtml(o.nome)} (${escapeHtml(formatPhone(o.whatsapp))}) [${escapeHtml(o.status)}]</span>
+            <button class="btn-danger-outline btn-sm" data-adm-act="liberar" data-hora="${escapeHtml(o.hora)}">Liberar</button>
+          </div>
+        `).join("");
+      } else {
+        $("admin-orphans-box").classList.add("hidden");
+      }
+    }
+
+    $("tab-agenda").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-adm-act]");
+      if (!btn) return;
+      const act = btn.dataset.admAct;
+      const hora = btn.dataset.hora;
+      const dia = selectedAdminDate;
+      const slotId = makeSlotId(dia, hora);
+      const slotRef = doc(db, "slots", slotId);
+      const privRef = doc(db, "reservas_privadas", slotId);
+
+      try {
+        if (act === "encaixe") {
+          openBookModal(dia, hora, "admin");
+          return;
+        }
+        if (act === "atendido" || act === "faltou") {
+          await updateDoc(slotRef, { status: act, atualizadoEm: serverTimestamp() });
+          toast(`Horário ${hora} marcado como ${act}.`, "success");
+        } else if (act === "reabrir") {
+          await updateDoc(slotRef, { status: "ocupado", atualizadoEm: serverTimestamp() });
+          toast(`Horário ${hora} reaberto.`, "success");
+        } else if (act === "bloquear") {
+          await setDoc(slotRef, {
+            status: "bloqueado",
+            data: dia,
+            hora,
+            ownerUid: null,
+            criadoEm: serverTimestamp(),
+            atualizadoEm: serverTimestamp()
+          });
+          toast(`Horário ${hora} bloqueado.`, "success");
+        } else if (act === "desbloquear") {
+          await deleteDoc(slotRef);
+          toast(`Horário ${hora} desbloqueado.`, "success");
+        } else if (act === "liberar") {
+          askConfirm(
+            `Liberar horário ${hora}?`,
+            "A reserva atual será removida e o horário ficará disponível novamente para outros pacientes.",
+            "Sim, liberar",
+            true,
+            async () => {
+              await runTransaction(db, async (tx) => {
+                const s = await tx.get(slotRef);
+                if (s.exists()) {
+                  tx.update(slotRef, {
+                    status: "livre",
+                    ownerUid: null,
+                    atualizadoEm: serverTimestamp()
+                  });
+                }
+                tx.delete(privRef);
+              });
+              toast(`Horário ${hora} liberado.`, "success");
+            }
+          );
+        }
+      } catch (err) {
+        handleFirestoreError(err, `admin_${act}`);
+      }
+    });
+
+    $("btn-admin-refresh").addEventListener("click", () => {
+      subscribeConfigs();
+      subscribeAdminDay(selectedAdminDate);
+      toast("Lista atualizada.", "success");
+    });
+
+    $("btn-admin-print").addEventListener("click", () => window.print());
+
+    $("btn-admin-copy").addEventListener("click", async () => {
+      const cfg = allConfigsMap.get(selectedAdminDate);
+      const hours = generateHours(cfg);
+      const lines = [`Agenda — ${formatDateLong(selectedAdminDate)}`];
+      hours.forEach((h) => {
+        const id = makeSlotId(selectedAdminDate, h);
+        const s = slotsMap.get(id);
+        const p = privMap.get(id);
+        const st = s?.status || "livre";
+        if (p?.nome) {
+          lines.push(`${h} | ${st.toUpperCase()} | ${p.nome} (${formatPhone(p.whatsapp)})`);
+        } else {
+          lines.push(`${h} | ${st.toUpperCase()}`);
+        }
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        toast("Lista copiada para a área de transferência!", "success");
+      } catch {
+        toast("Não foi possível copiar automaticamente.", "error");
+      }
+    });
+
+    // =========================================================================
+    // CONFIGURAÇÃO DE FAIXAS (ADMIN)
+    // =========================================================================
+    let currentFaixasForm = [{ inicio: "08:00", fim: "11:00" }];
+
+    function renderFaixasForm() {
+      const el = $("faixas-container");
+      el.innerHTML = currentFaixasForm.map((f, idx) => `
+        <div class="faixa-row">
+          <div class="field">
+            <label>Início</label>
+            <input type="time" value="${escapeHtml(f.inicio)}" data-faixa-idx="${idx}" data-faixa-key="inicio" />
+          </div>
+          <div class="field">
+            <label>Fim</label>
+            <input type="time" value="${escapeHtml(f.fim)}" data-faixa-idx="${idx}" data-faixa-key="fim" />
+          </div>
+          ${currentFaixasForm.length > 1
+            ? `<button type="button" class="btn-danger-outline btn-sm" data-remove-faixa="${idx}">Remover</button>`
+            : ""}
+        </div>
+      `).join("");
+      updateFaixaPreview();
+    }
+
+    function updateFaixaPreview() {
+      const dur = Number($("cfg-duracao").value) || 15;
+      const gap = Number($("cfg-intervalo").value) || 0;
+      const list = generateHours({ duracaoMin: dur, intervaloMin: gap, faixas: currentFaixasForm });
+      document.querySelectorAll("[data-dur]").forEach((p) => {
+        p.classList.toggle("active", Number(p.dataset.dur) === dur);
+      });
+      if (list.length) {
+        $("cfg-preview").textContent = `Esta configuração gera ${list.length} horário(s) por dia (de ${list[0]} até ${list[list.length - 1]}, com ${dur} min cada${gap ? ` + ${gap} min de intervalo` : ""}).`;
+      } else {
+        $("cfg-preview").textContent = "Nenhum horário válido gerado. Confira se o fim é maior que o início.";
+      }
+    }
+
+    function loadFaixaFormForDate(dia) {
+      $("cfg-date").value = dia;
+      const existing = allConfigsMap.get(dia);
+      if (existing) {
+        $("cfg-duracao").value = existing.duracaoMin || 15;
+        $("cfg-intervalo").value = existing.intervaloMin || 0;
+        $("cfg-aberto").checked = existing.aberto !== false;
+        currentFaixasForm = Array.isArray(existing.faixas) && existing.faixas.length
+          ? existing.faixas.map((f) => ({ inicio: f.inicio, fim: f.fim }))
+          : [{ inicio: "08:00", fim: "11:00" }];
+        $("btn-delete-faixa").classList.remove("hidden");
+      } else {
+        $("cfg-duracao").value = 15;
+        $("cfg-intervalo").value = 0;
+        $("cfg-aberto").checked = true;
+        currentFaixasForm = [{ inicio: "08:00", fim: "11:00" }];
+        $("btn-delete-faixa").classList.add("hidden");
+      }
+      renderFaixasForm();
+    }
+
+    $("cfg-date").addEventListener("change", (e) => {
+      if (e.target.value) loadFaixaFormForDate(e.target.value);
+    });
+    $("cfg-duracao").addEventListener("input", updateFaixaPreview);
+    $("cfg-intervalo").addEventListener("input", updateFaixaPreview);
+
+    document.querySelectorAll("[data-dur]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("cfg-duracao").value = btn.dataset.dur;
+        updateFaixaPreview();
+      });
+    });
+
+    $("btn-add-faixa").addEventListener("click", () => {
+      currentFaixasForm.push({ inicio: "14:00", fim: "17:00" });
+      renderFaixasForm();
+    });
+
+    $("faixas-container").addEventListener("input", (e) => {
+      const idx = e.target.dataset.faixaIdx;
+      const key = e.target.dataset.faixaKey;
+      if (idx === undefined || !key) return;
+      currentFaixasForm[Number(idx)][key] = e.target.value;
+      updateFaixaPreview();
+    });
+
+    $("faixas-container").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-faixa]");
+      if (!btn) return;
+      currentFaixasForm.splice(Number(btn.dataset.removeFaixa), 1);
+      renderFaixasForm();
+    });
+
+    function buildFaixaPayload(dia) {
+      const dur = Math.max(5, Math.min(60, Number($("cfg-duracao").value) || 15));
+      const gap = Math.max(0, Math.min(30, Number($("cfg-intervalo").value) || 0));
+      const faixasValidas = currentFaixasForm.filter((f) => f.inicio && f.fim && timeToMin(f.fim) > timeToMin(f.inicio));
+      return {
+        data: dia,
+        aberto: $("cfg-aberto").checked,
+        duracaoMin: dur,
+        intervaloMin: gap,
+        faixas: faixasValidas,
+        atualizadoEm: serverTimestamp()
+      };
+    }
+
+    $("btn-save-faixa").addEventListener("click", async () => {
+      const dia = $("cfg-date").value;
+      if (!dia) { toast("Selecione uma data.", "error"); return; }
+      const payload = buildFaixaPayload(dia);
+      if (!payload.faixas.length) {
+        toast("Informe ao menos uma faixa válida (fim maior que início).", "error");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "config_faixas", dia), payload);
+        toast(`Configuração de ${formatDateShort(dia).dm} salva!`, "success");
+        selectedAdminDate = dia;
+        $("admin-date-input").value = dia;
+        $("btn-delete-faixa").classList.remove("hidden");
+        subscribeAdminDay(dia);
+      } catch (err) {
+        handleFirestoreError(err, "save_faixa");
+      }
+    });
+
+    $("btn-copy-faixa").addEventListener("click", async () => {
+      const target = $("cfg-copy-target").value;
+      if (!target) { toast("Escolha a data de destino.", "error"); return; }
+      const payload = buildFaixaPayload(target);
+      if (!payload.faixas.length) {
+        toast("Configure ao menos uma faixa válida antes de copiar.", "error");
+        return;
+      }
+      const doCopy = async () => {
+        try {
+          await setDoc(doc(db, "config_faixas", target), payload);
+          toast(`Faixa copiada para ${formatDateShort(target).dm}!`, "success");
+        } catch (err) {
+          handleFirestoreError(err, "copy_faixa");
+        }
+      };
+      if (allConfigsMap.has(target)) {
+        askConfirm(
+          "Sobrescrever data?",
+          `A data ${formatDateShort(target).dm} já possui configuração. Deseja substituir pelas faixas atuais?`,
+          "Substituir",
+          false,
+          doCopy
+        );
+      } else {
+        await doCopy();
+      }
+    });
+
+    $("btn-delete-faixa").addEventListener("click", () => {
+      const dia = $("cfg-date").value;
+      if (!dia) return;
+      askConfirm(
+        `Remover configuração de ${formatDateShort(dia).dm}?`,
+        "O dia deixará de aparecer para agendamentos. Reservas já existentes não são apagadas automaticamente do banco.",
+        "Remover dia",
+        true,
+        async () => {
+          try {
+            await deleteDoc(doc(db, "config_faixas", dia));
+            toast("Configuração removida.", "success");
+            loadFaixaFormForDate(dia);
+          } catch (err) {
+            handleFirestoreError(err, "delete_faixa");
+          }
+        }
+      );
+    });
+
+    function renderAdminConfiguredDays() {
+      const el = $("admin-configured-days");
+      const list = Array.from(allConfigsMap.values()).sort((a, b) => a.data.localeCompare(b.data));
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">Nenhuma data configurada ainda.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((c) => {
+        const { weekday, dm } = formatDateShort(c.data);
+        const ranges = (c.faixas || []).map((f) => `${f.inicio}–${f.fim}`).join(", ");
+        const hrs = generateHours(c).length;
+        return `
+          <div class="days-config-item">
+            <div>
+              <strong>${escapeHtml(weekday)}, ${escapeHtml(dm)}</strong>
+              ${c.aberto ? `<span class="badge b-livre">Aberto</span>` : `<span class="badge b-bloqueado">Fechado</span>`}
+              <div style="font-size:0.82rem; color:var(--muted);">
+                ${escapeHtml(ranges)} • ${c.duracaoMin || 15} min (${hrs} horários)
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-outline btn-sm" data-edit-cfg="${escapeHtml(c.data)}">Editar</button>
+              <button type="button" class="btn-outline btn-sm" data-open-agenda="${escapeHtml(c.data)}">Ver agenda</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("admin-configured-days").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-cfg]");
+      if (editBtn) {
+        loadFaixaFormForDate(editBtn.dataset.editCfg);
+        $("cfg-date").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const agBtn = e.target.closest("[data-open-agenda]");
+      if (agBtn) {
+        selectedAdminDate = agBtn.dataset.openAgenda;
+        $("admin-date-input").value = selectedAdminDate;
+        subscribeAdminDay(selectedAdminDate);
+        document.querySelector('[data-tab="agenda"]').click();
+      }
+    });
+
+    $("btn-save-general").addEventListener("click", async () => {
+      try {
+        await setDoc(doc(db, "config_geral", "info"), {
+          titulo: $("gen-title").value.trim() || "Atestado Médico – Piscina",
+          subtitulo: $("gen-subtitle").value.trim(),
+          aviso: $("gen-notice").value.trim(),
+          whatsappMedico: onlyDigits($("gen-whatsapp").value),
+          atualizadoEm: serverTimestamp()
+        });
+        toast("Configurações gerais salvas!", "success");
+      } catch (err) {
+        handleFirestoreError(err, "save_general");
+      }
+    });
+
+    // =========================================================================
+    // LOGIN / LOGOUT / BOTÕES GERAIS
+    // =========================================================================
+    $("btn-admin-entry").addEventListener("click", () => {
+      $("login-error").classList.add("hidden");
+      openModal("modal-login");
+    });
+
+    $("btn-toggle-view").addEventListener("click", () => {
+      adminPreviewingPatient = !adminPreviewingPatient;
+      updateLayoutMode();
+    });
+
+    $("btn-refresh-patient").addEventListener("click", () => {
+      subscribeConfigs();
+      if (selectedPatientDate) subscribePatientSlots(selectedPatientDate);
+      toast("Horários atualizados.", "success");
+    });
+
+    $("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("login-email").value.trim();
+      const pass = $("login-password").value;
+      const errEl = $("login-error");
+      errEl.classList.add("hidden");
+      $("btn-submit-login").disabled = true;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          errEl.textContent = "Esta conta não corresponde ao ADMIN_UID configurado.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        closeModal("modal-login");
+        $("form-login").reset();
+        toast("Bem-vinda ao painel!", "success");
+      } catch (err) {
+        console.error("Login error:", err);
+        errEl.textContent = "E-mail ou senha inválidos.";
+        errEl.classList.remove("hidden");
+      } finally {
+        $("btn-submit-login").disabled = false;
+      }
+    });
+
+    $("btn-logout").addEventListener("click", async () => {
+      if (unsubAdminSlots) { unsubAdminSlots(); unsubAdminSlots = null; }
+      if (unsubAdminPriv) { unsubAdminPriv(); unsubAdminPriv = null; }
+      privMap = new Map();
+      adminPreviewingPatient = false;
+      await signOut(auth);
+      toast("Sessão encerrada.", "info");
+    });
+
+    // =========================================================================
+    // INICIALIZAÇÃO FIREBASE
+    // =========================================================================
+    if (isConfigured) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+      $("admin-date-input").value = selectedAdminDate;
+      loadFaixaFormForDate(selectedAdminDate);
+      subscribeGeneral();
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          currentUser = null;
+          isAdminUser = false;
+          updateLayoutMode();
+          if (!signingInAnon) {
+            signingInAnon = true;
+            try {
+              await signInAnonymously(auth);
+            } catch (err) {
+              console.error("Erro Anonymous Auth:", err);
+              setConnStatus("offline", "Auth desativado");
+              $("auth-error-banner").textContent =
+                "Ative o provedor 'Anônimo' em Firebase Console → Authentication → Sign-in method para liberar os agendamentos.";
+              $("auth-error-banner").classList.remove("hidden");
+            } finally {
+              signingInAnon = false;
+            }
+          }
+          return;
+        }
+
+        $("auth-error-banner").classList.add("hidden");
+        currentUser = user;
+        isAdminUser = !user.isAnonymous && user.uid === ADMIN_UID;
+        adminPreviewingPatient = false;
+
+        updateLayoutMode();
+        applyGeneralSettings();
+        subscribeConfigs();
+        subscribeMyBookings();
+
+        if (isAdminUser) {
+          subscribeAdminDay(selectedAdminDate);
+        } else {
+          if (unsubAdminSlots) { unsubAdminSlots(); unsubAdminSlots = null; }
+          if (unsubAdminPriv) { unsubAdminPriv(); unsubAdminPriv = null; }
+          privMap = new Map();
+        }
+      });
+    } else {
+      setConnStatus("offline", "Não configurado");
+    }
+  </script>
+</body>
+</html>
